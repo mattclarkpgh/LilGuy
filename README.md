@@ -62,6 +62,10 @@ the clips, sounds and preview galleries.
 
 ## Quick start (build & flash)
 
+> 🪟 **On Windows?** See **[WINDOWS-SETUP.md](WINDOWS-SETUP.md)** for a complete,
+> beginner-friendly step-by-step (toolkit install, finding the COM port, the
+> flash/power-cycle quirks, and the animation iteration loop).
+
 Requires **ESP-IDF 5.5+** (the display BSP needs it). If you're on an older IDF:
 
 ```bash
