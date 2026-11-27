@@ -1,4 +1,4 @@
-// starboy_config.h — build-time feature switches.
+// lilguy_config.h — build-time feature switches.
 #pragma once
 
 // Voice recognition (ESP-SR: AFE + WakeNet + MultiNet).
@@ -9,4 +9,4 @@
 //       restore `espressif/esp-sr` in main/idf_component.yml and `esp-sr` in
 //       main/CMakeLists.txt REQUIRES, and reconcile the ESP-SR API blocks in
 //       speech.c with your installed esp-sr version.
-#define STARBOY_ENABLE_SPEECH 0
+#define LILGUY_ENABLE_SPEECH 0

@@ -1,4 +1,4 @@
-"""face_render.py — reference renderer + clip definitions for the Starboy face.
+"""face_render.py — reference renderer + clip definitions for the LilGuy face.
 
 The on-device face is drawn PROCEDURALLY, not from stored bitmaps: each "clip"
 is a short list of per-frame parameters (eye openness, position, shape, a whole-

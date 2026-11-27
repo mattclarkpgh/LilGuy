@@ -10,7 +10,7 @@
 #include "speech.h"
 #include "console.h"
 #include "settings.h"
-#include "starboy_config.h"
+#include "lilguy_config.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "nvs_flash.h"
@@ -59,12 +59,12 @@ void app_main(void) {
 
     uint32_t now = app_now_ms();
     brain_init(now);
-#if STARBOY_ENABLE_SPEECH
+#if LILGUY_ENABLE_SPEECH
     ESP_ERROR_CHECK(speech_init());
 #endif
     console_init();
 
-    ESP_LOGI(TAG, "starboy up: %d commands", personality_count());
+    ESP_LOGI(TAG, "lilguy up: %d commands", personality_count());
 
     event_t ev;
     while (1) {
@@ -74,7 +74,7 @@ void app_main(void) {
         while (board_poll_event(&ev)) app_post_event(&ev);
 
         // 2) recognized voice commands
-#if STARBOY_ENABLE_SPEECH
+#if LILGUY_ENABLE_SPEECH
         int cmd;
         while ((cmd = speech_poll()) >= 0) {
             event_t c = { .type = EV_COMMAND, .arg = cmd };

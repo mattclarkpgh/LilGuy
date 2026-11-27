@@ -32,7 +32,7 @@ spoken command ────────┤──► BRAIN ──► face animati
 
 | ✅ Working | 🔌 Stub / optional |
 |---|---|
-| **Display** — glowing-eye face on the AMOLED (LVGL v9 via the board BSP) | **Voice commands** — ESP-SR wiring is in `speech.c` but **off by default** (`STARBOY_ENABLE_SPEECH 0`) |
+| **Display** — glowing-eye face on the AMOLED (LVGL v9 via the board BSP) | **Voice commands** — ESP-SR wiring is in `speech.c` but **off by default** (`LILGUY_ENABLE_SPEECH 0`) |
 | **Audio** — baby-talk WAV playback through the ES8311 codec | **Mic read** (`board_mic_read`) — needed only for voice |
 | **IMU gestures** — pickup / soft+hard shake / flip → reactions (QMI8658) | **Night sleep** (`board_is_night`) — PCF85063 RTC |
 | **Brain** — states, moods, idle interjections, reaction priority | **Battery** (`board_battery_low`) — AXP2101 PMIC |
@@ -105,7 +105,7 @@ change them without reflashing:
 - **`data/settings.json`** — IMU gesture thresholds + speaker volume. The master
   knob is **`sensitivity`** (higher = triggers more easily).
 
-Console commands (`starboy>` prompt over the serial monitor):
+Console commands (`lilguy>` prompt over the serial monitor):
 
 | command | does |
 |---|---|
@@ -121,7 +121,7 @@ until gestures trigger right, then write the good values into
 
 ## Enabling voice (optional)
 
-1. Set `STARBOY_ENABLE_SPEECH 1` in `main/starboy_config.h`.
+1. Set `LILGUY_ENABLE_SPEECH 1` in `main/lilguy_config.h`.
 2. Restore `espressif/esp-sr` in `main/idf_component.yml` and `esp-sr` in
    `main/CMakeLists.txt` `REQUIRES`.
 3. Uncomment the model picks in `sdkconfig.defaults`, reconcile the three marked
@@ -145,7 +145,7 @@ main/
   speech.c         ESP-SR glue (voice; compiled out by default)
   console.c        serial REPL
   state.c/.h       shared enums + string helpers
-  starboy_config.h build switches (voice on/off)
+  lilguy_config.h build switches (voice on/off)
 data/
   personality.json, settings.json
   clips/*.json     face animation tracks
@@ -168,7 +168,5 @@ previews/          rendered GIFs + montages (not flashed)
 
 ## Notes
 
-Inspired by [hesjustalittleguy.com](https://hesjustalittleguy.com/). Internal
-module/prefix name is `starboy` (the project's original codename); the device
-and repo are "LilGuy." Firmware is C on ESP-IDF; the editor and asset tools are
-browser/Python.
+Inspired by [hesjustalittleguy.com](https://hesjustalittleguy.com/). Firmware is
+C on ESP-IDF; the editor and asset tools are browser/Python.

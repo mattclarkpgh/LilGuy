@@ -19,7 +19,7 @@ CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
 # --- ESP-SR (voice) is OFF in this logic-only build. To enable: set
-# STARBOY_ENABLE_SPEECH=1 (main/starboy_config.h), restore espressif/esp-sr in
+# LILGUY_ENABLE_SPEECH=1 (main/lilguy_config.h), restore espressif/esp-sr in
 # main/idf_component.yml + REQUIRES, then uncomment the model picks below and
 # confirm the symbol names in `idf.py menuconfig` (they drift by version).
 # CONFIG_SR_WN_WN9_HILEXIN=y

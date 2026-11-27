@@ -21,7 +21,7 @@ idf_component_register(
         lvgl__lvgl                  # LVGL v9 (pulled in by the BSP)
         esp_driver_i2c              # I2C for the ES8311 codec + QMI8658 IMU
         qmi8658                     # IMU driver
-        # esp-sr                    # (voice) re-add when STARBOY_ENABLE_SPEECH=1
+        # esp-sr                    # (voice) re-add when LILGUY_ENABLE_SPEECH=1
     PRIV_REQUIRES
         littlefs        # personality.json + assets live on a LittleFS partition
 )

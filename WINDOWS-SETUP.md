@@ -172,7 +172,7 @@ say hello buddy
 ### The fast inner loop (behavior & feel — no re-flash)
 
 For tuning **how he reacts** (not the clip artwork), you can change things live
-in the log window without re-flashing — type these at the `starboy>` prompt:
+in the log window without re-flashing — type these at the `lilguy>` prompt:
 
 | type this | what it does |
 |---|---|
@@ -186,6 +186,53 @@ in the log window without re-flashing — type these at the `starboy>` prompt:
 New **clip artwork** always needs a re-flash (step above); **feel/behavior**
 tweaks can be done live and then written into `data\settings.json` /
 `data\personality.json` to make them permanent.
+
+### Worked example: add a brand-new reaction end-to-end
+
+Say you animated a new clip and want it to play on a new command. Call it
+`happy_dance`.
+
+1. **Make the clip.** In the editor, set the **name** field to `happy_dance`,
+   animate, then **Export → Download `happy_dance.json`**. Put the file in
+   `C:\LilGuy\data\clips\happy_dance.json`.
+
+2. **Tell LilGuy when to play it.** Open `C:\LilGuy\data\personality.json` in
+   Notepad. Inside the `"commands"` list, add a new entry (watch the commas —
+   every entry except the last needs a comma after it):
+
+   ```json
+   { "say": "happy dance", "face": "happy_dance", "sound": "trill_happy", "buzz": "double", "next": "idle" }
+   ```
+
+   - `say` — the phrase that triggers it (you'll type `say happy dance`, or speak
+     it if voice is enabled).
+   - `face` — your clip's name (the filename **without** `.json`).
+   - `sound` — a clip from `data\sounds\` (or `""` for silent).
+   - `buzz` — `none` | `short` | `double` | `pulse`.
+   - `next` — where he goes afterward: `idle`, `sleep`, or `listening`.
+
+3. **Re-flash** (this rebuilds the on-board files with both your new clip and the
+   updated personality):
+
+   ```
+   idf.py -p COM5 flash monitor
+   ```
+
+4. **Power-cycle**, then in the log window type:
+
+   ```
+   say happy dance
+   ```
+
+   You should see `happy_dance` play with its sound and buzz. 🎉
+
+**Prefer a gesture instead of typing?** Point one of the `environment` entries at
+your clip — e.g. change `"pickup"`'s `"face"` to `"happy_dance"` so it plays when
+he's picked up. Those fire on their own, no command needed.
+
+> ⚠️ `personality.json` must stay valid JSON. If LilGuy ignores your change,
+> you probably have a stray or missing comma — paste the file into any online
+> JSON validator to spot it.
 
 ---
 

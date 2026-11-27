@@ -1,6 +1,6 @@
 // console.c — see console.h.
 #include "console.h"
-#include "starboy_config.h"
+#include "lilguy_config.h"
 #include "app.h"
 #include "brain.h"
 #include "personality.h"
@@ -19,7 +19,7 @@ static int cmd_reload(int argc, char **argv) {
     (void)argc; (void)argv;
     esp_err_t err = personality_reload();
     if (err != ESP_OK) { printf("reload failed (0x%x) — kept old personality\n", err); return 1; }
-#if STARBOY_ENABLE_SPEECH
+#if LILGUY_ENABLE_SPEECH
     speech_reload_commands();   // re-register MultiNet's list
 #endif
     esp_err_t serr = settings_reload();
@@ -81,7 +81,7 @@ static int cmd_settings(int argc, char **argv) {
 void console_init(void) {
     esp_console_repl_t *repl = NULL;
     esp_console_repl_config_t cfg = ESP_CONSOLE_REPL_CONFIG_DEFAULT();
-    cfg.prompt = "starboy>";
+    cfg.prompt = "lilguy>";
     // USB-Serial-JTAG on this board (USB-C wired to the ESP32-S3 native USB).
     // For a board with a UART bridge instead, swap back to the _uart variant.
     esp_console_dev_usb_serial_jtag_config_t hw = ESP_CONSOLE_DEV_USB_SERIAL_JTAG_CONFIG_DEFAULT();

@@ -5,7 +5,7 @@
 # ESP32-S3-Touch-AMOLED-1.8 uses, so the ESP-SR API in speech.c matches.
 # NOTE: espressif/esp-sr (voice) is intentionally omitted for the logic-only
 # first build. To enable voice, add it back here (and in main/CMakeLists.txt
-# REQUIRES) and set STARBOY_ENABLE_SPEECH=1 in main/starboy_config.h:
+# REQUIRES) and set LILGUY_ENABLE_SPEECH=1 in main/lilguy_config.h:
 #   espressif/esp-sr:
 #     version: "*"
 dependencies:

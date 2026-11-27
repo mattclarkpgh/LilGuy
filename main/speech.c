@@ -10,8 +10,8 @@
 // The command registration, the detect loop, and speech_reload_commands()
 // should carry over unchanged.
 // =========================================================================
-#include "starboy_config.h"
-#if STARBOY_ENABLE_SPEECH   // whole file compiles out in logic-only builds
+#include "lilguy_config.h"
+#if LILGUY_ENABLE_SPEECH   // whole file compiles out in logic-only builds
 #include "speech.h"
 #include "personality.h"
 #include "board.h"
@@ -134,4 +134,4 @@ int speech_poll(void) {
     return -1;
 }
 
-#endif // STARBOY_ENABLE_SPEECH
+#endif // LILGUY_ENABLE_SPEECH
