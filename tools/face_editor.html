@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starboy Face Editor</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#141b26; --panel2:#1b2430; --line:#28303d;
+    --ink:#e7eef6; --dim:#8aa0b6; --accent:#5ad1ff; --accent2:#2f9bff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--ink)}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;
+         border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+  header .sp{flex:1}
+  .wrap{display:grid;grid-template-columns:420px 1fr;gap:16px;padding:16px;align-items:start}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);
+           margin:0 0 10px}
+  canvas{width:100%;max-width:368px;display:block;margin:0 auto;border-radius:16px;
+         background:#060A12;border:1px solid var(--line)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row+.row{margin-top:8px}
+  label{color:var(--dim)}
+  input[type=text],input[type=number],select{background:var(--panel2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+  input[type=number]{width:72px}
+  input[type=text]{width:140px}
+  button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--accent2)}
+  button.primary{background:var(--accent2);border-color:var(--accent2);color:#04121f;font-weight:600}
+  button.sm{padding:4px 8px;font-size:12px}
+  .frames{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .frames .f{width:34px;height:30px;border:1px solid var(--line);border-radius:7px;
+    background:var(--panel2);color:var(--dim);cursor:pointer;display:flex;align-items:center;
+    justify-content:center;font-size:12px}
+  .frames .f.on{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 1px var(--accent) inset}
+  .slider{display:grid;grid-template-columns:72px 1fr 56px;gap:10px;align-items:center;margin:7px 0}
+  .slider input[type=range]{width:100%}
+  .slider .val{text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+  textarea{width:100%;height:150px;background:#0a0e15;color:#cfe3f3;border:1px solid var(--line);
+    border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+  .hint{color:var(--dim);font-size:12px;margin-top:8px}
+  .seg{display:flex;gap:0}
+  .seg button{border-radius:0;border-right:0}
+  .seg button:first-child{border-radius:8px 0 0 8px}
+  .seg button:last-child{border-radius:0 8px 8px 0;border-right:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>⬤⬤ Starboy Face Editor</h1>
+  <div class="row">
+    <label>name</label><input type="text" id="clipName" value="my_clip">
+    <label>fps</label><input type="number" id="fps" value="12" min="1" max="30">
+    <label><input type="checkbox" id="loop"> loop</label>
+  </div>
+  <div class="sp"></div>
+  <div class="row">
+    <button id="play" class="primary">▶ Play</button>
+    <label><input type="checkbox" id="onion" checked> onion</label>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: preview + timeline -->
+  <div>
+    <div class="card">
+      <canvas id="cv" width="368" height="448"></canvas>
+      <div class="row" style="margin-top:10px;justify-content:center">
+        <div class="seg">
+          <button id="prev" class="sm">◀</button>
+          <button id="next" class="sm">▶</button>
+        </div>
+        <button id="add" class="sm">+ frame</button>
+        <button id="dup" class="sm">⧉ dup</button>
+        <button id="del" class="sm">✕ del</button>
+        <span class="hint" id="frameInfo" style="margin:0"></span>
+      </div>
+      <div class="frames" id="frames"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Reference sketch (trace a pose)</h2>
+      <div class="row">
+        <input type="file" id="refFile" accept="image/*">
+        <button id="refClear" class="sm">clear</button>
+        <label>opacity</label>
+        <input type="range" id="refOpacity" min="0" max="0.9" step="0.05" value="0.35" style="flex:1">
+      </div>
+      <div class="hint">Load your drawn pose; it shows faintly behind the eyes so you can match position/openness, then export the JSON. (The reference is only a guide — it is never part of the clip.)</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: controls + io -->
+  <div>
+    <div class="card">
+      <h2>Current frame</h2>
+      <div class="row" style="margin-bottom:6px">
+        <label>shape</label>
+        <select id="shape">
+          <option>round</option><option>heart</option>
+          <option>arc_up</option><option>arc_down</option><option>squint</option>
+        </select>
+        <label>mouth</label>
+        <select id="mouth">
+          <option>none</option><option>o</option><option>open</option><option>smile</option>
+        </select>
+      </div>
+      <div id="sliders"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>JSON &mdash; save as <code>clips/&lt;name&gt;.json</code></h2>
+      <div class="row">
+        <button id="export" class="primary sm">Export ▸</button>
+        <button id="copy" class="sm">Copy</button>
+        <button id="download" class="sm">Download .json</button>
+        <span class="sp"></span>
+        <button id="import" class="sm">◂ Load from box</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="max-width:150px">
+      </div>
+      <textarea id="json" spellcheck="false" style="margin-top:10px"></textarea>
+      <div class="hint">Paste an existing track here and hit <b>Load</b> to edit it. <b>Export</b> writes the current clip into the box; <b>Copy</b> is the reliable way to get it out — paste into <code>clips/&lt;name&gt;.json</code>.</div>
+      <div class="hint" id="status" style="min-height:16px;color:var(--accent)"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- geometry + colors: must match tools/face_render.py ----
+const W=368,H=448,EYE_DX=69,EYE_Y=206,EYE_R=49;
+const BG="#060A12",CORE="#AAEBFF",GLOW="#2882BE";
+
+const DEFAULT={open:1,ex:0,ey:0,scale:1,rot:0,fx:0,fy:0,shape:"round",mouth:"none"};
+const SPECS=[ // key, min, max, step
+  ["open",0,1.3,0.01],["scale",0.3,2,0.01],
+  ["ex",-80,80,1],["ey",-80,80,1],
+  ["fx",-80,80,1],["fy",-80,80,1],["rot",-180,180,1],
+];
+
+// ---- state: a starter blink so there's something to see ----
+let clip={name:"my_clip",fps:12,loop:false,frames:[
+  {...DEFAULT,open:1},{...DEFAULT,open:0.6},{...DEFAULT,open:0.15},
+  {...DEFAULT,open:0.0},{...DEFAULT,open:0.15},{...DEFAULT,open:0.6},{...DEFAULT,open:1},
+]};
+let cur=0, playing=false, playTimer=null, refImg=null;
+
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+function setStatus(m){const s=document.getElementById("status");if(s)s.textContent=m;}
+
+function ellipse(cx,cy,rx,ry){ctx.beginPath();ctx.ellipse(cx,cy,Math.max(1,rx),Math.max(1,ry),0,0,7);ctx.fill();}
+function heart(cx,cy,s){
+  const r=s*0.5;
+  ctx.beginPath();ctx.ellipse(cx-s*0.5,cy-r*0.4,s*0.5,r*0.7,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx+s*0.5,cy-r*0.4,s*0.5,r*0.7,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx-s,cy-r*0.1);ctx.lineTo(cx+s,cy-r*0.1);ctx.lineTo(cx,cy+s);ctx.closePath();ctx.fill();
+}
+function arcEye(cx,cy,rx,ry,up){
+  ctx.lineWidth=Math.max(5,rx*0.45);ctx.lineCap="round";ctx.beginPath();
+  if(up) ctx.arc(cx,cy,rx,Math.PI*0.15,Math.PI*0.85);   // ∪ happy
+  else   ctx.arc(cx,cy,rx,Math.PI*1.15,Math.PI*1.85);   // ∩ sleepy
+  ctx.stroke();
+}
+function drawEye(cx,cy,p){
+  const open=Math.max(0.04,p.open), rx=EYE_R*p.scale, ry=EYE_R*p.scale*open;
+  ctx.save();ctx.shadowColor=GLOW;ctx.shadowBlur=26;ctx.fillStyle=CORE;ctx.strokeStyle=CORE;
+  if(p.shape==="heart") heart(cx,cy,rx);
+  else if(p.shape==="arc_up") arcEye(cx,cy,rx,ry,true);
+  else if(p.shape==="arc_down") arcEye(cx,cy,rx,ry,false);
+  else if(p.shape==="squint") ellipse(cx,cy,rx,ry*0.35);
+  else ellipse(cx,cy,rx,ry);
+  ctx.restore();
+}
+function drawMouth(p){
+  const y=H*0.62;ctx.save();ctx.shadowColor=GLOW;ctx.shadowBlur=20;ctx.fillStyle=CORE;ctx.strokeStyle=CORE;
+  if(p.mouth==="o") ellipse(W/2,y,26,30);
+  else if(p.mouth==="open") ellipse(W/2,y,34,18);
+  else if(p.mouth==="smile"){ctx.lineWidth=10;ctx.lineCap="round";ctx.beginPath();ctx.arc(W/2,y-18,40,Math.PI*0.15,Math.PI*0.85);ctx.stroke();}
+  ctx.restore();
+}
+function paintFace(p,alpha){
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.translate(W/2+p.fx,EYE_Y+p.fy);ctx.rotate((p.rot||0)*Math.PI/180);ctx.translate(-W/2,-EYE_Y);
+  for(const s of [-1,1]) drawEye(W/2+s*EYE_DX+p.ex,EYE_Y+p.ey,p);
+  drawMouth(p);ctx.restore();
+}
+function render(frameIdx){
+  ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+  if(refImg){ctx.save();ctx.globalAlpha=parseFloat(document.getElementById("refOpacity").value);
+    ctx.drawImage(refImg,0,0,W,H);ctx.restore();}
+  const i=frameIdx==null?cur:frameIdx;
+  if(document.getElementById("onion").checked && !playing && clip.frames.length>1){
+    const prev=(i-1+clip.frames.length)%clip.frames.length;
+    paintFace({...DEFAULT,...clip.frames[prev]},0.18);
+  }
+  paintFace({...DEFAULT,...clip.frames[i]},1);
+}
+
+// ---- UI building ----
+function buildSliders(){
+  const box=document.getElementById("sliders");box.innerHTML="";
+  for(const [k,min,max,step] of SPECS){
+    const row=document.createElement("div");row.className="slider";
+    row.innerHTML=`<label>${k}</label><input type="range" min="${min}" max="${max}" step="${step}" data-k="${k}"><span class="val" data-v="${k}"></span>`;
+    box.appendChild(row);
+  }
+  box.querySelectorAll('input[type=range]').forEach(r=>{
+    r.addEventListener("input",()=>{clip.frames[cur][r.dataset.k]=parseFloat(r.value);syncVals();render();writeFrameInfo();});
+  });
+}
+function syncVals(){
+  const f=clip.frames[cur];
+  document.querySelectorAll('#sliders input[type=range]').forEach(r=>{r.value=f[r.dataset.k]??DEFAULT[r.dataset.k];});
+  document.querySelectorAll('#sliders .val').forEach(s=>{const v=f[s.dataset.v]??DEFAULT[s.dataset.v];s.textContent=(Math.round(v*100)/100);});
+  document.getElementById("shape").value=f.shape||"round";
+  document.getElementById("mouth").value=f.mouth||"none";
+}
+function buildFrames(){
+  const box=document.getElementById("frames");box.innerHTML="";
+  clip.frames.forEach((_,i)=>{
+    const b=document.createElement("div");b.className="f"+(i===cur?" on":"");b.textContent=i+1;
+    b.onclick=()=>{cur=i;buildFrames();syncVals();render();writeFrameInfo();};
+    box.appendChild(b);
+  });
+}
+function writeFrameInfo(){document.getElementById("frameInfo").textContent=`frame ${cur+1} / ${clip.frames.length}`;}
+
+// ---- playback ----
+function stop(){playing=false;clearInterval(playTimer);document.getElementById("play").textContent="▶ Play";render();}
+function play(){
+  if(playing){stop();return;}
+  playing=true;document.getElementById("play").textContent="❚❚ Pause";
+  let i=0;const n=clip.frames.length;
+  playTimer=setInterval(()=>{render(i);i++;if(i>=n){if(clip.loop)i=0;else{stop();}}},1000/clip.fps);
+}
+
+// ---- JSON io ----
+function toJSON(){
+  const frames=clip.frames.map(f=>{const o={...DEFAULT,...f};
+    return {open:+o.open,ex:+o.ex,ey:+o.ey,scale:+o.scale,rot:+o.rot,fx:+o.fx,fy:+o.fy,shape:o.shape,mouth:o.mouth};});
+  return JSON.stringify({fps:+clip.fps,loop:!!clip.loop,frames},null,2);
+}
+function loadJSON(text){
+  const o=JSON.parse(text);
+  if(!o.frames||!o.frames.length) throw new Error("no frames");
+  clip.fps=o.fps||12;clip.loop=!!o.loop;
+  clip.frames=o.frames.map(f=>({...DEFAULT,...f}));
+  document.getElementById("fps").value=clip.fps;document.getElementById("loop").checked=clip.loop;
+  cur=0;buildFrames();syncVals();render();writeFrameInfo();
+}
+
+// ---- wire up ----
+document.getElementById("play").onclick=play;
+document.getElementById("onion").onchange=()=>render();
+document.getElementById("refOpacity").oninput=()=>render();
+document.getElementById("prev").onclick=()=>{cur=(cur-1+clip.frames.length)%clip.frames.length;buildFrames();syncVals();render();writeFrameInfo();};
+document.getElementById("next").onclick=()=>{cur=(cur+1)%clip.frames.length;buildFrames();syncVals();render();writeFrameInfo();};
+document.getElementById("add").onclick=()=>{clip.frames.splice(cur+1,0,{...DEFAULT});cur++;buildFrames();syncVals();render();writeFrameInfo();};
+document.getElementById("dup").onclick=()=>{clip.frames.splice(cur+1,0,{...clip.frames[cur]});cur++;buildFrames();syncVals();render();writeFrameInfo();};
+document.getElementById("del").onclick=()=>{if(clip.frames.length>1){clip.frames.splice(cur,1);cur=Math.max(0,cur-1);buildFrames();syncVals();render();writeFrameInfo();}};
+document.getElementById("shape").onchange=e=>{clip.frames[cur].shape=e.target.value;render();};
+document.getElementById("mouth").onchange=e=>{clip.frames[cur].mouth=e.target.value;render();};
+document.getElementById("fps").onchange=e=>{clip.fps=parseInt(e.target.value)||12;};
+document.getElementById("loop").onchange=e=>{clip.loop=e.target.checked;};
+document.getElementById("clipName").onchange=e=>{clip.name=e.target.value||"my_clip";};
+document.getElementById("export").onclick=()=>{document.getElementById("json").value=toJSON();};
+document.getElementById("copy").onclick=async()=>{const t=document.getElementById("json");if(!t.value)t.value=toJSON();
+  try{await navigator.clipboard.writeText(t.value);setStatus("Copied to clipboard.");}
+  catch(e){t.select();setStatus("Select is highlighted — press Ctrl/⌘+C to copy.");}};
+document.getElementById("download").onclick=async()=>{
+  const data=toJSON(), name=(clip.name||"my_clip")+".json";
+  try{
+    const dl=(window.claude&&window.claude.use)?await claude.use("downloads"):null;
+    if(dl){await dl.save({filename:name,data});setStatus("Saved "+name);return;}
+  }catch(e){}
+  try{ // fallback for opening this file locally
+    const blob=new Blob([data],{type:"application/json"});const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download=name;a.click();setStatus("Downloaded "+name);
+  }catch(e){document.getElementById("json").value=data;setStatus("Use Copy to grab the JSON.");}
+};
+document.getElementById("import").onclick=()=>{try{loadJSON(document.getElementById("json").value);setStatus("Loaded "+clip.frames.length+" frames.");}catch(e){setStatus("Couldn't parse: "+e.message);}};
+document.getElementById("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{loadJSON(r.result);setStatus("Loaded "+clip.frames.length+" frames.");}catch(x){setStatus("Couldn't parse: "+x.message);}};r.readAsText(f);};
+document.getElementById("refFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{refImg=img;render();};img.src=URL.createObjectURL(f);};
+document.getElementById("refClear").onclick=()=>{refImg=null;render();};
+
+buildSliders();buildFrames();syncVals();render();writeFrameInfo();
+</script>
+</body>
+</html>

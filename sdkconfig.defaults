@@ -1,0 +1,33 @@
+# Build defaults. Run `idf.py menuconfig` once to confirm the ESP-SR model
+# selections below exist for your esp-sr version (the symbol names drift between
+# releases). These are starting points, not guarantees.
+
+# --- Target / flash ---
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- ESP32-S3R8 octal PSRAM (needed for the AFE + models) ---
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# --- Console over the USB-C (native USB-Serial-JTAG), so one cable carries
+# both the log monitor and the interactive REPL. ---
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# --- ESP-SR (voice) is OFF in this logic-only build. To enable: set
+# STARBOY_ENABLE_SPEECH=1 (main/starboy_config.h), restore espressif/esp-sr in
+# main/idf_component.yml + REQUIRES, then uncomment the model picks below and
+# confirm the symbol names in `idf.py menuconfig` (they drift by version).
+# CONFIG_SR_WN_WN9_HILEXIN=y
+# CONFIG_SR_MN_ENG_MULTINET7_QUANT8=y
+# CONFIG_MODEL_IN_SPIFFS=y
+
+# --- FreeRTOS tick at 1 kHz makes the animation/brain timing smoother ---
+CONFIG_FREERTOS_HZ=1000
+
+# --- Main task headroom for JSON parsing + LittleFS + flash I/O ---
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

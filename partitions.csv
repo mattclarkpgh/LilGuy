@@ -1,0 +1,13 @@
+# Partition table for a 16 MB flash (ESP32-S3R8).
+# Enable in menuconfig: Partition Table -> Custom -> partitions.csv.
+#
+# The `model` partition holds the ESP-SR WakeNet/MultiNet model blobs; esp-sr's
+# build + flash step writes it. `storage` is the LittleFS volume that holds
+# personality.json plus the face-clip and sound assets.
+#
+# Name,     Type, SubType,  Offset,   Size
+nvs,        data, nvs,      0x9000,   0x6000
+phy_init,   data, phy,      0xf000,   0x1000
+factory,    app,  factory,  0x10000,  0x400000
+storage,    data, spiffs,   ,         0x200000
+model,      data, spiffs,   ,         0x500000

@@ -1,0 +1,21 @@
+{
+  "_comment": "This file is the persistent source of truth. To dial values in live with NO reflash, use the serial console: 'set sensitivity 0.6', 'set shake_soft 12', 'set volume 90', and 'settings' to print the current values — then write the good values here. To persist/restore from this file: reflash the fs image and type 'reload'. 'sensitivity' is the master knob: higher = triggers more easily (scales the motion thresholds). 1.0 uses the values below as-is.",
+
+  "imu": {
+    "sensitivity": 1.0,
+
+    "shake_soft": 10.0,
+    "shake_hard": 18.0,
+    "move": 2.5,
+    "gyro_move": 60.0,
+    "flip_z": 6.0,
+
+    "still_before_pickup_ms": 800,
+    "pickup_cooldown_ms": 1500,
+    "shake_cooldown_ms": 800
+  },
+
+  "audio": {
+    "volume": 85
+  }
+}

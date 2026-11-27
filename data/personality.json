@@ -1,0 +1,29 @@
+{
+  "_comment": "Edit me freely, then push over USB + type 'reload' (no rebuild). 'say' phrases are what you SPEAK (English, no digits/punctuation, distinct multi-syllable phrases recognize best). face/sound name clips in data/clips and data/sounds. buzz: none|short|double|pulse. next: idle|sleep|listening.",
+
+  "commands": [
+    { "say": "hello buddy",    "face": "wiggle",     "sound": "chirp_happy",   "buzz": "short",  "next": "idle" },
+    { "say": "good boy",       "face": "bounce",     "sound": "trill_happy",   "buzz": "double", "next": "idle" },
+    { "say": "dance for me",   "face": "dance",      "sound": "beat_loop",     "buzz": "pulse",  "next": "idle" },
+    { "say": "spin around",    "face": "spin",       "sound": "whirr",         "buzz": "none",   "next": "idle" },
+    { "say": "give me a kiss", "face": "heart_eyes", "sound": "smooch",        "buzz": "short",  "next": "idle" },
+    { "say": "are you hungry", "face": "beg",        "sound": "whine_hungry",  "buzz": "none",   "next": "idle" },
+    { "say": "go to sleep",    "face": "yawn",       "sound": "sigh_soft",     "buzz": "none",   "next": "sleep" },
+    { "say": "wake up",        "face": "stretch",    "sound": "trill_bright",  "buzz": "short",  "next": "idle" },
+    { "say": "be quiet",       "face": "sheepish",   "sound": "",              "buzz": "none",   "next": "idle" },
+    { "say": "come here",      "face": "lean_in",    "sound": "chirp_curious", "buzz": "none",   "next": "idle" }
+  ],
+
+  "environment": {
+    "blink":  { "face": "blink",   "sound": "",             "buzz": "none",  "next": "idle" },
+    "bored":  { "face": "sigh",    "sound": "whine_low",    "buzz": "none",  "next": "idle" },
+    "lonely": { "face": "lookabout","sound": "chirp_call",  "buzz": "none",  "next": "idle" },
+    "sleep":  { "face": "yawn",    "sound": "sigh_soft",    "buzz": "none",  "next": "sleep" },
+    "wake":   { "face": "stretch", "sound": "trill_bright", "buzz": "short", "next": "idle" },
+    "pickup": { "face": "wiggle",  "sound": "chirp_happy",  "buzz": "short", "next": "listening" },
+    "giggle": { "face": "giggle",  "sound": "giggle",       "buzz": "short", "next": "idle" },
+    "dizzy":  { "face": "dizzy",   "sound": "woozy",        "buzz": "pulse", "next": "idle" },
+    "flip":   { "face": "surprise","sound": "yelp",         "buzz": "short", "next": "idle" },
+    "hungry": { "face": "beg",     "sound": "whine_hungry", "buzz": "none",  "next": "idle" }
+  }
+}
